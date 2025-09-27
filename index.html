@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>冰山 - Iceberg | 人机协作的未来</title>
+    <meta name="description" content="冰山 - 人机协作的未来从这里开始。五大助手产品线，物联网生态系统，零工经济平台。">
+    <meta name="keywords" content="冰山,Iceberg,人机协作,AI助手,物联网,零工经济">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 10 L90 80 L10 80 Z' fill='%234fc3f7'/%3E%3C/svg%3E">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Source Han Sans CN', '思源黑体', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 30%, #4a90e2 60%, #6ba3f5 100%);
+            background-size: 400% 400%;
+            animation: gradientFlow 8s ease infinite;
+            color: #ffffff;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        @keyframes gradientFlow {
+            0% { background-position: 0% 50%; }
+            25% { background-position: 100% 50%; }
+            50% { background-position: 100% 100%; }
+            75% { background-position: 0% 100%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .video-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            object-fit: cover;
+            opacity: 0.3;
+        }
+        
+        .window-container {
+            width: 100vw;
+            height: 100vh;
+            background: transparent;
+            position: relative;
+        }
+        
+        .title-bar {
+            height: 40px;
+            background: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding: 15px 15px 0 0;
+            -webkit-app-region: drag;
+            user-select: none;
+            position: absolute;
+            top: 0;
+            right: 0;
+            z-index: 100;
+        }
+        
+        .window-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            -webkit-app-region: no-drag;
+        }
+        
+        .control-btn {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            opacity: 0.6;
+        }
+        
+        .control-btn:hover {
+            opacity: 1;
+            transform: scale(1.1);
+        }
+        
+        .minimize {
+            background: #ffbd2e;
+        }
+        
+        .maximize {
+            background: #28ca42;
+        }
+        
+        .close {
+            background: #ff5f56;
+        }
+        
+        .chat-container {
+            width: 100%;
+            height: 100vh;
+            background: transparent;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        
+        .content-overlay {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            padding: 60px 40px 50px 40px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            width: 420px;
+            height: 380px;
+            position: relative;
+            animation: fadeInUp 1s ease-out;
+            clip-path: polygon(50% 0%, 100% 86.6%, 0% 86.6%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .content-overlay::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.05);
+            clip-path: polygon(50% 0%, 100% 86.6%, 0% 86.6%);
+            border-radius: 20px;
+            z-index: -1;
+        }
+        
+        @keyframes fadeInUp {
+            0% {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .iceberg-logo {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 15px;
+            position: relative;
+            user-select: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+        
+        .iceberg-logo:hover {
+            transform: scale(1.05);
+        }
+        
+        .ice-cube {
+            width: 80px;
+            height: 70px;
+            background: linear-gradient(135deg, #e1f5fe 0%, #b3e5fc 30%, #81d4fa 60%, #4fc3f7 100%);
+            position: relative;
+            clip-path: polygon(50% 0%, 100% 86.6%, 0% 86.6%);
+            box-shadow: 
+                0 8px 25px rgba(79, 195, 247, 0.3),
+                inset 0 1px 20px rgba(255, 255, 255, 0.4),
+                inset 0 -1px 10px rgba(79, 195, 247, 0.2);
+            animation: iceGlow 3s ease-in-out infinite alternate;
+        }
+        
+        .ice-cube::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%) rotate(45deg);
+            width: 12px;
+            height: 12px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 2px;
+        }
+        
+        .ice-cube::after {
+            content: '';
+            position: absolute;
+            bottom: 18px;
+            right: 25px;
+            width: 8px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 50%;
+        }
+        
+        @keyframes iceGlow {
+            0% { 
+                box-shadow: 
+                    0 8px 25px rgba(79, 195, 247, 0.3),
+                    inset 0 1px 20px rgba(255, 255, 255, 0.4),
+                    inset 0 -1px 10px rgba(79, 195, 247, 0.2);
+            }
+            100% { 
+                box-shadow: 
+                    0 12px 35px rgba(79, 195, 247, 0.5),
+                    inset 0 1px 25px rgba(255, 255, 255, 0.6),
+                    inset 0 -1px 15px rgba(79, 195, 247, 0.4);
+            }
+        }
+        
+        .welcome-text {
+            font-size: 18px;
+            color: #ffffff;
+            margin-bottom: 10px;
+            text-align: center;
+            font-weight: 300;
+            z-index: 10;
+        }
+        
+        .subtitle {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.8);
+            text-align: center;
+            margin-bottom: 25px;
+            font-weight: 300;
+            z-index: 10;
+        }
+        
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.9);
+            z-index: 10;
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #4fc3f7;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.1); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        
+        .version-info {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            font-size: 12px;
+            color: #666666;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .content-overlay {
+                width: 350px;
+                height: 320px;
+                padding: 50px 30px 40px 30px;
+            }
+            
+            .iceberg-logo {
+                width: 60px;
+                height: 60px;
+            }
+            
+            .ice-cube {
+                width: 60px;
+                height: 52px;
+            }
+            
+            .welcome-text {
+                font-size: 16px;
+            }
+            
+            .subtitle {
+                font-size: 12px;
+                padding: 0 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 注释：视频文件在部署时需要上传到assets文件夹 -->
+    <!-- <video class="video-background" autoplay muted loop>
+        <source src="./assets/background-video.mp4" type="video/mp4">
+    </video> -->
+    
+    <div class="window-container">
+        <div class="title-bar">
+            <div class="window-controls">
+                <div class="control-btn close" onclick="closeWindow()"></div>
+                <div class="control-btn minimize" onclick="minimizeWindow()"></div>
+                <div class="control-btn maximize" onclick="maximizeWindow()"></div>
+            </div>
+        </div>
+        
+        <div class="chat-container">
+            <div class="content-overlay">
+                <div class="iceberg-logo" onclick="enterIceberg()">
+                    <div class="ice-cube"></div>
+                </div>
+                <div class="welcome-text">欢迎来到冰山</div>
+                <div class="subtitle">人机协作的未来从这里开始</div>
+                <div class="status-indicator">
+                    <div class="status-dot"></div>
+                    <span>冰山已就绪</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="version-info">
+            Iceberg v1.0.0 | Build 2025.09.26
+        </div>
+    </div>
+
+    <script>
+        // 窗口控制函数
+        function minimizeWindow() {
+            console.log('Minimize window');
+        }
+        
+        function maximizeWindow() {
+            console.log('Maximize window');
+        }
+        
+        function closeWindow() {
+            console.log('Close window');
+            if (confirm('确定要关闭冰山吗？')) {
+                window.close();
+            }
+        }
+        
+        // 进入冰山功能
+        function enterIceberg() {
+            console.log('进入冰山系统...');
+            
+            // 冰块点击效果
+            const iceCube = document.querySelector('.ice-cube');
+            iceCube.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                iceCube.style.transform = 'scale(1.05)';
+            }, 150);
+            
+            // 显示功能预览
+            setTimeout(() => {
+                alert('欢迎进入冰山！\n\n🏔️ 五大助手产品线\n🌐 物联网生态系统\n🤝 零工经济平台\n\n即将开放...');
+            }, 300);
+        }
+        
+        // 启动动画
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                const statusText = document.querySelector('.status-indicator span');
+                statusText.textContent = '冰山已就绪';
+            }, 2000);
+        });
+        
+        // 键盘快捷键
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.key === 'w') {
+                e.preventDefault();
+                closeWindow();
+            }
+            
+            if (e.key === 'F11') {
+                e.preventDefault();
+                if (document.fullscreenElement) {
+                    document.exitFullscreen();
+                } else {
+                    document.documentElement.requestFullscreen();
+                }
+            }
+        });
+        
+        // 右键菜单禁用（可选）
+        document.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+        });
+        
+        // 防止拖拽文件到窗口
+        document.addEventListener('dragover', function(e) {
+            e.preventDefault();
+        });
+        
+        document.addEventListener('drop', function(e) {
+            e.preventDefault();
+        });
+        
+        // Google Analytics (可选)
+        // gtag('config', 'G-XXXXXXXXXX');
+    </script>
+</body>
+</html>
